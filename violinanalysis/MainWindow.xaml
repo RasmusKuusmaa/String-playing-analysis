@@ -5,8 +5,79 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:violinanalysis"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="Violin Performance Analysis" Height="700" Width="1200">
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
+        <!-- Menu Bar -->
+        <Menu Grid.Row="0">
+            <MenuItem Header="_File">
+                <MenuItem Header="_Import Score..." Command="{Binding ImportPdfCommand}"/>
+                <Separator/>
+                <MenuItem Header="_Exit" Click="Exit_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- Main Content Area -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- PDF Viewer -->
+            <Border BorderBrush="#CCCCCC" BorderThickness="1" Margin="10">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <!-- Score Info -->
+                        <Border Background="#F0F0F0" Padding="10" Margin="0,0,0,10"
+                                Visibility="{Binding CurrentScore, Converter={StaticResource NullToVisibilityConverter}}">
+                            <StackPanel>
+                                <TextBlock FontWeight="Bold" FontSize="14">
+                                    <Run Text="Score: "/>
+                                    <Run Text="{Binding CurrentScore.FileName, Mode=OneWay}"/>
+                                </TextBlock>
+                                <TextBlock Margin="0,5,0,0">
+                                    <Run Text="Pages: "/>
+                                    <Run Text="{Binding CurrentScore.PageCount, Mode=OneWay}"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- PDF Pages Display -->
+                        <ItemsControl ItemsSource="{Binding PdfPages}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="#DDDDDD" BorderThickness="1" Margin="0,0,0,10">
+                                        <Image Source="{Binding}" Stretch="Uniform"/>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Empty State -->
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    Visibility="{Binding CurrentScore, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Inverse}">
+                            <TextBlock Text="No score loaded" FontSize="18" Foreground="#999999" HorizontalAlignment="Center"/>
+                            <Button Content="Import Score PDF"
+                                    Command="{Binding ImportPdfCommand}"
+                                    Margin="0,20,0,0"
+                                    Padding="20,10"
+                                    FontSize="14"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Status Bar -->
+        <StatusBar Grid.Row="2">
+            <StatusBarItem>
+                <TextBlock Text="{Binding CurrentScore.FilePath, StringFormat='Path: {0}', FallbackValue='Ready'}"/>
+            </StatusBarItem>
+        </StatusBar>
     </Grid>
 </Window>
